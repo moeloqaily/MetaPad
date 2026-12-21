@@ -21,74 +21,7 @@ export const VALID_PAYMENT_METHODS = ['كاش', 'تقسيط 12 شهر', 'تقس�
 export const VALID_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
 export const EGYPT_PHONE_RE = /^01[0125]\d{8}$/
 
-const SEED_ORDERS = [
-  {
-    id: 'ORD-1003',
-    customerName: 'سارة عبد الرحمن',
-    phone: '01023456789',
-    city: 'الإسكندرية',
-    address: 'سموحة، شارع فوزي معاذ',
-    notes: 'التوصيل بعد الساعة 4 عصراً',
-    paymentMethod: 'تقسيط 24 شهر',
-    items: [
-      {
-        colorName: 'ذهبي بريميوم',
-        storageLabel: '512 جيجابايت',
-        includePencil: true,
-        quantity: 1,
-        unitPrice: 67498,
-        total: 67498,
-      },
-    ],
-    total: 67498,
-    status: 'pending',
-    createdAt: '2026-12-21T19:40:00.000Z',
-  },
-  {
-    id: 'ORD-1002',
-    customerName: 'أحمد محمود علي',
-    phone: '01198765432',
-    city: 'القاهرة',
-    address: 'التجمع الخامس، الحي الثالث',
-    notes: '',
-    paymentMethod: 'كاش',
-    items: [
-      {
-        colorName: 'أسود أوبسيديان',
-        storageLabel: '256 جيجابايت',
-        includePencil: false,
-        quantity: 1,
-        unitPrice: 54999,
-        total: 54999,
-      },
-    ],
-    total: 54999,
-    status: 'confirmed',
-    createdAt: '2026-12-21T14:15:00.000Z',
-  },
-  {
-    id: 'ORD-1001',
-    customerName: 'كريم حسن',
-    phone: '01234567890',
-    city: 'الجيزة',
-    address: 'المهندسين، شارع جامعة الدول العربية',
-    notes: 'الدفع عند الاستلام',
-    paymentMethod: 'كاش',
-    items: [
-      {
-        colorName: 'ذهبي بريميوم',
-        storageLabel: '512 جيجابايت',
-        includePencil: false,
-        quantity: 1,
-        unitPrice: 61999,
-        total: 61999,
-      },
-    ],
-    total: 61999,
-    status: 'delivered',
-    createdAt: '2026-12-20T11:20:00.000Z',
-  },
-]
+const SEED_ORDERS = []
 
 export function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*')
