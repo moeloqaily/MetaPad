@@ -4,7 +4,9 @@ import HeroSection from './components/HeroSection'
 import FeaturesSection from './components/FeaturesSection'
 import ConfiguratorSection from './components/ConfiguratorSection'
 import SpecsSection from './components/SpecsSection'
+import ReviewsSection from './components/ReviewsSection'
 import FaqSection from './components/FaqSection'
+import FloatingWhatsApp from './components/FloatingWhatsApp'
 import OrderDrawer from './components/OrderDrawer'
 import AdminLogin from './components/AdminLogin'
 import DashboardView from './components/DashboardView'
@@ -208,9 +210,11 @@ export default function App() {
           onAddToCart={handleAddToCart}
         />
         <SpecsSection />
+        <ReviewsSection />
         <FaqSection />
       </main>
       <Footer />
+      <FloatingWhatsApp />
       <OrderDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
