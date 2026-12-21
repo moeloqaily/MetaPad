@@ -3,7 +3,7 @@ import { BOX_CONTENTS, SPECS } from '../data/product'
 
 export default function SpecsSection() {
   return (
-    <section id="specs" className="section">
+    <section id="specs" className="section section-alt">
       <div className="container">
         <div className="section-head">
           <div>

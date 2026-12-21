@@ -6,7 +6,7 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0)
 
   return (
-    <section id="faq" className="section" style={{ paddingTop: '1rem' }}>
+    <section id="faq" className="section section-alt">
       <div className="container">
         <div className="section-head">
           <div>

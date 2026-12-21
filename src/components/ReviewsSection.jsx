@@ -3,7 +3,7 @@ import { STUDENT_REVIEWS } from '../data/product'
 
 export default function ReviewsSection() {
   return (
-    <section id="reviews" className="section section-alt">
+    <section id="reviews" className="section">
       <div className="container">
         <div className="section-head">
           <div>

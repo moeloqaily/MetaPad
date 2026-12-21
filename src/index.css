@@ -1,5 +1,6 @@
 :root {
   --bg: #fbfbf8;
+  --bg-alt: #f3f3ec;
   --surface: #ffffff;
   --ink: #0e0f12;
   --ink-muted: #52555e;
@@ -7,10 +8,14 @@
   --cobalt: #1d4ed8;
   --cobalt-soft: #eff6ff;
   --lime: #bef264;
-  --radius-xl: 24px;
-  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-lg: 16px;
   --radius-md: 12px;
   --radius-pill: 999px;
+  --border-w: 1.5px;
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 6px 6px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
 }
 
 *,
@@ -1510,5 +1515,111 @@ a {
   }
   .whatsapp-fab-label {
     display: none;
+  }
+}
+
+/* Visual Harmony & Micro-interactions Pass */
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.section {
+  padding: 4.5rem 0;
+}
+
+.section-alt {
+  background: var(--bg-alt);
+  border-top: var(--border-w) solid var(--ink);
+  border-bottom: var(--border-w) solid var(--ink);
+}
+
+.nav-links a {
+  position: relative;
+  padding-block: 4px;
+  transition: color 0.16s ease;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--cobalt);
+  transition: width 0.2s ease;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+.hero-frame,
+.faculty-card,
+.gallery-main,
+.config-panel,
+.login-card {
+  border-width: var(--border-w);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-price-bar {
+  box-shadow: var(--shadow-sm);
+}
+
+.review-card {
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.review-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+
+.option-row:hover {
+  border-color: var(--ink);
+}
+
+.thumb-btn {
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.thumb-btn:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.faq-item {
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.faq-item:hover {
+  transform: translateY(-1px);
+}
+
+.box-list {
+  box-shadow: var(--shadow-sm);
+}
+
+.dash-kpis,
+.table-wrap {
+  box-shadow: var(--shadow-sm);
+}
+
+.section-head {
+  align-items: center;
+  margin-bottom: 2.2rem;
+}
+
+.section-head p {
+  font-size: 0.96rem;
+}
+
+@media (max-width: 760px) {
+  .section {
+    padding: 3.4rem 0;
   }
 }
