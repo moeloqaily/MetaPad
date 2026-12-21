@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: matepad-aura-api
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server/index.js
+    envVars:
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASS
+        sync: false
