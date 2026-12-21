@@ -22,17 +22,24 @@ export default function handler(req, res) {
 
   if (req.method === 'PATCH') {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}
-    if (!VALID_STATUSES.includes(body.status)) {
-      return res.status(400).json({ error: 'حالة الطلب غير صالحة.' })
-    }
-
     const orders = [...readOrders()]
     const index = orders.findIndex((o) => o.id === orderId)
     if (index === -1) {
       return res.status(404).json({ error: 'الطلب غير موجود.' })
     }
 
-    orders[index] = { ...orders[index], status: body.status }
+    const updated = { ...orders[index] }
+    if (body.status !== undefined) {
+      if (!VALID_STATUSES.includes(body.status)) {
+        return res.status(400).json({ error: 'حالة الطلب غير صالحة.' })
+      }
+      updated.status = body.status
+    }
+    if (body.adminNote !== undefined) {
+      updated.adminNote = String(body.adminNote || '').trim().slice(0, 500)
+    }
+
+    orders[index] = updated
     writeOrders(orders)
     return res.status(200).json({ order: orders[index], stats: computeStats(orders) })
   }

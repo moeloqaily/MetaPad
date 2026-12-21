@@ -309,24 +309,40 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'PATCH') {
       try {
         const payload = await parseBody(req)
-        if (!VALID_STATUSES.includes(payload.status)) {
-          return sendJson(res, 400, { error: 'حالة الطلب غير صالحة.' })
-        }
-
         const orders = readOrders()
         const index = orders.findIndex((o) => o.id === orderId)
         if (index === -1) {
           return sendJson(res, 404, { error: 'الطلب غير موجود.' })
         }
 
-        orders[index] = { ...orders[index], status: payload.status }
+        const updated = { ...orders[index] }
+        let hasChange = false
+
+        if (payload.status !== undefined) {
+          if (!VALID_STATUSES.includes(payload.status)) {
+            return sendJson(res, 400, { error: 'حالة الطلب غير صالحة.' })
+          }
+          updated.status = payload.status
+          hasChange = true
+        }
+
+        if (payload.adminNote !== undefined) {
+          updated.adminNote = String(payload.adminNote || '').trim().slice(0, 500)
+          hasChange = true
+        }
+
+        if (!hasChange) {
+          return sendJson(res, 400, { error: 'لا توجد بيانات للتحديث.' })
+        }
+
+        orders[index] = updated
         writeOrders(orders)
         return sendJson(res, 200, {
-          order: orders[index],
+          order: updated,
           stats: computeStats(orders),
         })
       } catch {
-        return sendJson(res, 400, { error: 'تعذر تحديث حالة الطلب.' })
+        return sendJson(res, 400, { error: 'تعذر تحديث بيانات الطلب.' })
       }
     }
 
