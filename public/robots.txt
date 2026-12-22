@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /panel-3qaily
+Disallow: /api/

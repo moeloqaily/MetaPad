@@ -92,6 +92,9 @@ export default function HeroSection() {
               <img
                 src="/images/hero-display.webp"
                 alt="شاشة HUAWEI MatePad Pro 13.2 OLED PaperMatte"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
               />
               <div className="hero-media-meta">
                 <div>

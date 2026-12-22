@@ -56,7 +56,7 @@ export default function FeaturesSection() {
               </ul>
             </div>
             <div className="feature-media">
-              <img src={active.image} alt={active.alt} />
+              <img src={active.image} alt={active.alt} loading="lazy" decoding="async" />
             </div>
           </article>
         </div>

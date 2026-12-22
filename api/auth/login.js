@@ -1,5 +1,15 @@
 import { createToken, setCors, verifyCredentials } from '../_lib/store.js'
 
+function parseJsonBody(raw) {
+  if (!raw) return {}
+  if (typeof raw === 'object') return raw
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
 export default function handler(req, res) {
   setCors(res)
   if (req.method === 'OPTIONS') return res.status(204).end()
@@ -7,7 +17,11 @@ export default function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}
+  const body = parseJsonBody(req.body)
+  if (body === null) {
+    return res.status(400).json({ error: 'تعذر قراءة بيانات تسجيل الدخول.' })
+  }
+
   const username = String(body.username || '').trim()
   const password = String(body.password || '')
 

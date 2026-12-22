@@ -61,6 +61,18 @@ export default function OrderDrawer({
     }
   }, [isOpen, items])
 
+  // Allow closing drawer with Escape key for keyboard accessibility
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !submitting) {
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, submitting, onClose])
+
   if (!isOpen) return null
 
   const total = items.reduce((sum, item) => sum + item.total, 0)
@@ -283,6 +295,8 @@ export default function OrderDrawer({
 
                 <input
                   type="text"
+                  autoComplete="name"
+                  aria-label="الاسم الكامل"
                   placeholder="الاسم الكامل"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -290,12 +304,14 @@ export default function OrderDrawer({
                 />
                 <input
                   type="tel"
+                  autoComplete="tel"
+                  aria-label="رقم الهاتف"
                   placeholder="رقم الهاتف (مثال: 010xxxxxxxx)"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
                 />
-                <select value={city} onChange={(e) => setCity(e.target.value)}>
+                <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="المحافظة">
                   <option value="القاهرة">القاهرة</option>
                   <option value="الجيزة">الجيزة</option>
                   <option value="الإسكندرية">الإسكندرية</option>
@@ -306,12 +322,15 @@ export default function OrderDrawer({
                 </select>
                 <input
                   type="text"
+                  autoComplete="street-address"
+                  aria-label="العنوان بالتفصيل"
                   placeholder="العنوان بالتفصيل (اختياري)"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                 />
                 <input
                   type="text"
+                  aria-label="ملاحظات التوصيل"
                   placeholder="ملاحظات التوصيل (اختياري)"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

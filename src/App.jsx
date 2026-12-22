@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import HeroSection from './components/HeroSection'
 import FeaturesSection from './components/FeaturesSection'
@@ -8,9 +8,10 @@ import ReviewsSection from './components/ReviewsSection'
 import FaqSection from './components/FaqSection'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 import OrderDrawer from './components/OrderDrawer'
-import AdminLogin from './components/AdminLogin'
-import DashboardView from './components/DashboardView'
 import Footer from './components/Footer'
+
+const AdminLogin = lazy(() => import('./components/AdminLogin'))
+const DashboardView = lazy(() => import('./components/DashboardView'))
 import { apiUrl } from './config/api'
 import { M_PENCIL_PRICE, PRODUCT_COLORS, STORAGE_OPTIONS } from './data/product'
 
@@ -176,21 +177,39 @@ export default function App() {
     }
     if (!token) {
       return (
-        <AdminLogin
-          onLoginSuccess={handleLoginSuccess}
-          onBackToStore={handleBackToStore}
-        />
+        <Suspense
+          fallback={
+            <div className="login-page">
+              <div className="login-card">
+                <p className="login-sub" style={{ marginBottom: 0 }}>جاري تحميل صفحة الدخول...</p>
+              </div>
+            </div>
+          }
+        >
+          <AdminLogin
+            onLoginSuccess={handleLoginSuccess}
+            onBackToStore={handleBackToStore}
+          />
+        </Suspense>
       )
     }
     return (
-      <>
+      <Suspense
+        fallback={
+          <div className="login-page">
+            <div className="login-card">
+              <p className="login-sub" style={{ marginBottom: 0 }}>جاري تحميل لوحة التحكم...</p>
+            </div>
+          </div>
+        }
+      >
         <DashboardView
           token={token}
           onLogout={handleLogout}
           onBackToStore={handleBackToStore}
         />
         <Footer />
-      </>
+      </Suspense>
     )
   }
 

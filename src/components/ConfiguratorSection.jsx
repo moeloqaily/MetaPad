@@ -53,6 +53,8 @@ export default function ConfiguratorSection({
               <img
                 src={activeImage}
                 alt={`HUAWEI MatePad Pro 13.2 - ${selectedColor.name}`}
+                loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -63,7 +65,7 @@ export default function ConfiguratorSection({
                 onClick={() => setActiveImage(selectedColor.image)}
                 aria-label="عرض خلفية الجهاز"
               >
-                <img src={selectedColor.image} alt="خلفية التابلت" />
+                <img src={selectedColor.image} alt="خلفية التابلت" loading="lazy" decoding="async" />
               </button>
               <button
                 type="button"
@@ -71,7 +73,7 @@ export default function ConfiguratorSection({
                 onClick={() => setActiveImage(selectedColor.lifestyleImage)}
                 aria-label="عرض الجهاز مع لوحة المفاتيح"
               >
-                <img src={selectedColor.lifestyleImage} alt="التابلت مع الكيبورد" />
+                <img src={selectedColor.lifestyleImage} alt="التابلت مع الكيبورد" loading="lazy" decoding="async" />
               </button>
             </div>
           </div>
