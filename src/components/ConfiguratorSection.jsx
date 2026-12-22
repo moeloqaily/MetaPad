@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, ShieldCheck, Truck } from 'lucide-react'
+import { Check, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
 import {
   M_PENCIL_PRICE,
   PRODUCT_COLORS,
@@ -38,17 +38,24 @@ export default function ConfiguratorSection({
       <div className="container">
         <div className="section-head">
           <div>
-            <span className="section-kicker">جاهز تطلب؟</span>
-            <h2>فصّل نسختك واختار طريقة الدفع</h2>
+            <span className="section-kicker">تهيئة الطلب</span>
+            <h2>اختر النسخة وطريقة الدفع المناسبة</h2>
           </div>
-          <p>لوحة المفاتيح الذكية المغناطيسية وشاحن 100 واط مرفقين جوه العلبة.</p>
+          <p>
+            لوحة المفاتيح الذكية المغناطيسية وشاحن 100 واط مرفقان داخل العلبة
+            الأساسية بدون أي تكلفة إضافية.
+          </p>
         </div>
 
         <div className="config-layout">
           <div className="config-gallery">
             <div className="gallery-main">
-              <img src={activeImage} alt={`HUAWEI MatePad Pro 13.2 - ${selectedColor.name}`} />
+              <img
+                src={activeImage}
+                alt={`HUAWEI MatePad Pro 13.2 - ${selectedColor.name}`}
+              />
             </div>
+
             <div className="gallery-thumbs">
               <button
                 type="button"
@@ -70,20 +77,33 @@ export default function ConfiguratorSection({
           </div>
 
           <div className="config-panel">
+            <div className="product-header">
+              <span className="product-brand">HUAWEI</span>
+              <h3>MatePad Pro 13.2" PaperMatte Edition</h3>
+              <p>شاشة 13.2" OLED • 12GB RAM • لوحة مفاتيح مغناطيسية مرفقة</p>
+            </div>
+
             <div className="config-group">
-              <h3>1. اختار اللون</h3>
-              <div className="option-list">
+              <div className="config-label-row">
+                <h4>1. اللون</h4>
+                <span>{selectedColor.name}</span>
+              </div>
+              <div className="option-grid-2">
                 {PRODUCT_COLORS.map((color) => (
                   <button
                     key={color.id}
                     type="button"
-                    className={`option-row ${selectedColor.id === color.id ? 'selected' : ''}`}
+                    className={`option-card ${selectedColor.id === color.id ? 'selected' : ''}`}
                     onClick={() => onSelectColor(color)}
                   >
-                    <div className="color-label">
-                      <span className="swatch-circle" style={{ background: color.swatch }} />
+                    <span className="color-label">
+                      <span
+                        className="swatch-circle"
+                        style={{ background: color.swatch }}
+                        aria-hidden="true"
+                      />
                       <strong>{color.name}</strong>
-                    </div>
+                    </span>
                     <span className="option-meta">{color.enName}</span>
                   </button>
                 ))}
@@ -91,7 +111,7 @@ export default function ConfiguratorSection({
             </div>
 
             <div className="config-group">
-              <h3>2. اختار السعة</h3>
+              <h4>2. السعة التخزينية</h4>
               <div className="option-list">
                 {STORAGE_OPTIONS.map((option) => (
                   <button
@@ -100,31 +120,35 @@ export default function ConfiguratorSection({
                     className={`option-row ${selectedStorage.id === option.id ? 'selected' : ''}`}
                     onClick={() => onSelectStorage(option)}
                   >
-                    <div>
-                      <strong style={{ display: 'block' }}>{option.label}</strong>
-                      <span className="option-meta">{option.ram} • {option.note}</span>
+                    <div className="option-copy">
+                      <strong>{option.label}</strong>
+                      <span className="option-meta">
+                        {option.ram} • {option.note}
+                      </span>
                     </div>
-                    <strong>{formatEGP(option.price)}</strong>
+                    <strong className="option-price">{formatEGP(option.price)}</strong>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="config-group">
-              <h3>3. ضيف القلم لو بتكتب أو بترسم</h3>
+              <h4>3. إضافات اختيارية</h4>
               <button
                 type="button"
                 className={`option-row ${includePencil ? 'selected' : ''}`}
                 onClick={onTogglePencil}
               >
-                <div>
-                  <strong style={{ display: 'block' }}>قلم HUAWEI M-Pencil (الجيل الثالث)</strong>
-                  <span className="option-meta">استجابة فورية بتقنية NearLink</span>
+                <div className="option-copy">
+                  <strong>قلم HUAWEI M-Pencil (الجيل الثالث)</strong>
+                  <span className="option-meta">
+                    استجابة فورية بتقنية NearLink للرسم والملاحظات
+                  </span>
                 </div>
-                <strong style={{ whiteSpace: 'nowrap' }}>
+                <strong className="option-price">
                   {includePencil ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <Check size={16} /> مضاف
+                    <span className="added-pill">
+                      <Check size={14} /> مضاف
                     </span>
                   ) : (
                     `+ ${formatEGP(M_PENCIL_PRICE)}`
@@ -134,7 +158,7 @@ export default function ConfiguratorSection({
             </div>
 
             <div className="checkout-summary">
-              <div className="plan-toggle three" role="group" aria-label="طريقة الدفع">
+              <div className="plan-toggle" role="group" aria-label="طريقة الدفع">
                 {PAYMENT_PLANS.map((plan) => (
                   <button
                     key={plan.id}
@@ -148,31 +172,30 @@ export default function ConfiguratorSection({
               </div>
 
               {paymentPlan.id === 'cash' ? (
-                <>
+                <div className="summary-price-block">
                   <div className="total-line">
                     <span>الإجمالي (كاش)</span>
                     <strong>{formatEGP(total)}</strong>
                   </div>
-                  <div className="installment-note">
-                    دفع كامل عند الاستلام أو عبر التحويل البنكي / المحافظ الإلكترونية
-                  </div>
-                </>
+                  <p className="installment-note">
+                    دفع كامل عند الاستلام أو عبر التحويل البنكي والمحافظ الإلكترونية.
+                  </p>
+                </div>
               ) : (
-                <>
+                <div className="summary-price-block">
                   <div className="total-line">
                     <span>القسط الشهري التقديري</span>
-                    <strong>{formatEGP(monthlyEstimate)}/شهر</strong>
+                    <strong>{formatEGP(monthlyEstimate)} / شهر</strong>
                   </div>
-                  <div className="installment-note">
+                  <p className="installment-note">
                     لمدة {paymentPlan.months} شهراً • إجمالي الجهاز {formatEGP(total)}
-                  </div>
-                </>
+                  </p>
+                </div>
               )}
 
               <button
                 type="button"
-                className="btn btn-primary"
-                style={{ width: '100%', padding: '0.9rem' }}
+                className="btn btn-primary btn-block"
                 onClick={() =>
                   onAddToCart({
                     paymentMethod: paymentPlan.label,
@@ -180,16 +203,17 @@ export default function ConfiguratorSection({
                   })
                 }
               >
-                أضف للسلة وكمل الطلب
+                <ShoppingBag size={17} />
+                أضف إلى السلة وأكمل الطلب
               </button>
 
               <div className="trust-list">
                 <div className="trust-item">
-                  <Truck size={16} />
-                  توصيل مجاني وسريع لجميع محافظات مصر
+                  <Truck size={15} />
+                  توصيل مجاني لجميع محافظات مصر
                 </div>
                 <div className="trust-item">
-                  <ShieldCheck size={16} />
+                  <ShieldCheck size={15} />
                   ضمان رسمي لمدة سنتين
                 </div>
               </div>

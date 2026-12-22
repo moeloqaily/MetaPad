@@ -20,8 +20,8 @@ import { M_PENCIL_PRICE, STORAGE_OPTIONS, formatEGP } from '../data/product'
 
 const STATUS_META = {
   pending: { label: 'قيد المراجعة', className: 'status-pending', bar: '#d97706' },
-  confirmed: { label: 'مؤكد', className: 'status-confirmed', bar: '#1d4ed8' },
-  shipped: { label: 'قيد الشحن', className: 'status-shipped', bar: '#6d28d9' },
+  confirmed: { label: 'مؤكد', className: 'status-confirmed', bar: '#2563eb' },
+  shipped: { label: 'قيد الشحن', className: 'status-shipped', bar: '#14b8a6' },
   delivered: { label: 'تم التسليم', className: 'status-delivered', bar: '#16a34a' },
   cancelled: { label: 'ملغي', className: 'status-cancelled', bar: '#dc2626' },
 }
@@ -370,7 +370,7 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
             )}
             <button
               type="button"
-              className="btn btn-lime btn-sm"
+              className="btn btn-primary btn-sm"
               onClick={() => fetchOrders()}
             >
               <RefreshCw size={15} />

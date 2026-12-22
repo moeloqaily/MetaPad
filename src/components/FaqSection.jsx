@@ -6,12 +6,12 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0)
 
   return (
-    <section id="faq" className="section section-alt">
+    <section id="faq" className="section section-subtle">
       <div className="container">
         <div className="section-head">
           <div>
-            <span className="section-kicker">أسئلة سريعة</span>
-            <h2>قبل ما تطلب</h2>
+            <span className="section-kicker">الدعم والمعلومات</span>
+            <h2>الأسئلة الشائعة قبل الطلب</h2>
           </div>
         </div>
 
@@ -19,7 +19,7 @@ export default function FaqSection() {
           {FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx
             return (
-              <div className="faq-item" key={faq.q}>
+              <div className={`faq-item ${isOpen ? 'open' : ''}`} key={faq.q}>
                 <button
                   type="button"
                   className="faq-trigger"
@@ -27,7 +27,9 @@ export default function FaqSection() {
                   aria-expanded={isOpen}
                 >
                   <span>{faq.q}</span>
-                  {isOpen ? <Minus size={18} /> : <Plus size={18} />}
+                  <span className="faq-icon" aria-hidden="true">
+                    {isOpen ? <Minus size={16} /> : <Plus size={16} />}
+                  </span>
                 </button>
                 {isOpen && <div className="faq-answer">{faq.a}</div>}
               </div>

@@ -1,13 +1,13 @@
-import { Check } from 'lucide-react'
+import { Check, PackageCheck } from 'lucide-react'
 import { BOX_CONTENTS, SPECS } from '../data/product'
 
 export default function SpecsSection() {
   return (
-    <section id="specs" className="section section-alt">
+    <section id="specs" className="section section-subtle">
       <div className="container">
         <div className="section-head">
           <div>
-            <span className="section-kicker">الأرقام المهمة</span>
+            <span className="section-kicker">التفاصيل التقنية</span>
             <h2>المواصفات ومحتويات العلبة</h2>
           </div>
         </div>
@@ -23,11 +23,18 @@ export default function SpecsSection() {
           </dl>
 
           <aside className="box-list">
-            <h3>اللي هتلاقيه جوه العلبة</h3>
+            <div className="box-list-head">
+              <span className="box-icon" aria-hidden="true">
+                <PackageCheck size={18} />
+              </span>
+              <h3>محتويات العلبة الأساسية</h3>
+            </div>
             <ul>
               {BOX_CONTENTS.map((item) => (
                 <li key={item}>
-                  <Check size={16} color="#1d4ed8" style={{ flexShrink: 0, marginTop: '4px' }} />
+                  <span className="check-circle" aria-hidden="true">
+                    <Check size={13} />
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}

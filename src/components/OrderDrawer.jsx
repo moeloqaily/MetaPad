@@ -160,10 +160,10 @@ export default function OrderDrawer({
           <div className="success-box">
             <CheckCircle2 size={36} color="#16a34a" style={{ marginInline: 'auto' }} />
             <h4>تم تسجيل طلبك بنجاح</h4>
-            <p style={{ fontWeight: 700, fontSize: '1.05rem', color: '#1d4ed8' }}>
+            <p className="success-order-id">
               رقم الطلب: {createdOrder.id}
             </p>
-            <p style={{ color: '#52555e', fontSize: '0.9rem' }}>
+            <p className="success-desc">
               طريقة الدفع: <strong>{createdOrder.paymentMethod || 'كاش'}</strong>
               <br />
               سيتواصل معك فريق المبيعات على {createdOrder.phone} لتأكيد التوصيل إلى{' '}

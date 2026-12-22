@@ -13,21 +13,23 @@ export default function FeaturesSection() {
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-kicker">اختار كليتك</span>
-              <h2>كل تخصص وله طريقته في الاستخدام</h2>
+              <span className="section-kicker">مصمم لاستخدامك</span>
+              <h2>كيف يخدمك الجهاز في تخصصك؟</h2>
             </div>
             <p>
-              اختار مجالك وشوف إزاي MatePad Pro 13.2" هيختصر عليك وقت المذاكرة
-              والمشاريع.
+              اختر مجالك الدراسي أو المهني لتشاهد أبرز المزايا التي تجعل
+              MatePad Pro 13.2" بديلاً عملياً للحاسوب المحمول الثقيل.
             </p>
           </div>
 
-          <div className="faculty-tabs" role="tablist">
+          <div className="segmented-tabs" role="tablist" aria-label="التخصصات">
             {FACULTY_TRACKS.map((track) => (
               <button
                 key={track.id}
                 type="button"
-                className={`faculty-tab ${active.id === track.id ? 'active' : ''}`}
+                role="tab"
+                aria-selected={active.id === track.id}
+                className={`segmented-tab ${active.id === track.id ? 'active' : ''}`}
                 onClick={() => setActiveId(track.id)}
               >
                 {track.label}
@@ -35,57 +37,69 @@ export default function FeaturesSection() {
             ))}
           </div>
 
-          <article className="faculty-card">
-            <div className="faculty-copy">
+          <article className="feature-showcase-card">
+            <div className="feature-copy">
               <div>
-                <span className="faculty-pill">{active.tag}</span>
+                <span className="accent-tag">{active.tag}</span>
                 <h3>{active.headline}</h3>
                 <p>{active.description}</p>
               </div>
-              <ul className="faculty-list">
+              <ul className="feature-list">
                 {active.highlights.map((item) => (
                   <li key={item}>
-                    <Check size={17} color="#1d4ed8" />
+                    <span className="check-circle" aria-hidden="true">
+                      <Check size={14} />
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="faculty-media">
+            <div className="feature-media">
               <img src={active.image} alt={active.alt} />
             </div>
           </article>
         </div>
       </section>
 
-      <section id="compare" className="section section-dark">
+      <section id="compare" className="section section-subtle">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-kicker">الفرق واضح من أول يوم</span>
-              <h2>شنطة الجامعة: قبل وبعد</h2>
+              <span className="section-kicker">مقارنة عملية</span>
+              <h2>قبل وبعد الانتقال إلى MatePad Pro 13.2"</h2>
             </div>
           </div>
 
           <div className="compare-grid">
-            <div className="compare-card old">
-              <h3>الطريقة القديمة</h3>
+            <div className="compare-card compare-old">
+              <div className="compare-card-head">
+                <span className="compare-badge old">التجربة التقليدية</span>
+                <h3>حقيبة ثقيلة وأدوات متفرقة</h3>
+              </div>
               <ul>
                 {CAMPUS_COMPARE.oldWay.map((item) => (
                   <li key={item}>
-                    <X size={18} color="#f87171" style={{ flexShrink: 0, marginTop: '3px' }} />
+                    <span className="compare-icon old" aria-hidden="true">
+                      <X size={14} />
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="compare-card new">
-              <h3>مع MatePad Pro 13.2"</h3>
+            <div className="compare-card compare-new">
+              <div className="compare-card-head">
+                <span className="compare-badge new">الحل المتكامل</span>
+                <h3>مع HUAWEI MatePad Pro 13.2"</h3>
+              </div>
               <ul>
                 {CAMPUS_COMPARE.newWay.map((item) => (
                   <li key={item}>
-                    <Check size={18} style={{ flexShrink: 0, marginTop: '3px' }} />
+                    <span className="compare-icon new" aria-hidden="true">
+                      <Check size={14} />
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}

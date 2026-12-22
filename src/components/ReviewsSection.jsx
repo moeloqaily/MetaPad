@@ -7,12 +7,12 @@ export default function ReviewsSection() {
       <div className="container">
         <div className="section-head">
           <div>
-            <span className="section-kicker">من أرض الجامعة</span>
-            <h2>إزاي الطلاب بيستفيدوا من الجهاز؟</h2>
+            <span className="section-kicker">تجارب الاستخدام</span>
+            <h2>انطباعات طلاب الجامعات</h2>
           </div>
           <p>
-            انطباعات سريعة حسب طبيعة المذاكرة والمشاريع في الكليات المختلفة
-            (قابلة للتحديث بآراء عملائك مباشرة من ملف البيانات).
+            ملخص استخدامات الجهاز عبر التخصصات الدراسية المختلفة بين المذاكرة،
+            كتابة التقارير، والرسم الرقمي.
           </p>
         </div>
 
@@ -23,7 +23,7 @@ export default function ReviewsSection() {
                 <span className="review-faculty">{review.faculty}</span>
                 <div className="review-stars" aria-label={`تقييم ${review.rating} من 5`}>
                   {Array.from({ length: review.rating }).map((_, idx) => (
-                    <Star key={idx} size={14} fill="#0e0f12" color="#0e0f12" />
+                    <Star key={idx} size={14} fill="currentColor" color="currentColor" />
                   ))}
                 </div>
               </div>
