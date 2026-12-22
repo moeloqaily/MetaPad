@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react'
-import { apiUrl } from '../config/api'
+import { createOrder } from '../services/ordersApi'
 import { formatEGP } from '../data/product'
 
 const WHATSAPP_NUMBER = '201062037805'
@@ -103,21 +103,16 @@ export default function OrderDrawer({
     setError('')
 
     try {
-      const res = await fetch(apiUrl('/api/orders'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: cleanName,
-          phone: cleanPhone,
-          city,
-          address: address.trim(),
-          notes: notes.trim(),
-          paymentMethod,
-          items,
-        }),
+      const { res, data } = await createOrder({
+        customerName: cleanName,
+        phone: cleanPhone,
+        city,
+        address: address.trim(),
+        notes: notes.trim(),
+        paymentMethod,
+        items,
       })
 
-      const data = await res.json()
       if (!res.ok) {
         throw new Error(data.error || 'تعذر إرسال الطلب.')
       }

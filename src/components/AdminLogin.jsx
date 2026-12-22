@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
-import { apiUrl } from '../config/api'
+import { loginAdmin } from '../services/ordersApi'
 
 export default function AdminLogin({ onLoginSuccess, onBackToStore }) {
   const [username, setUsername] = useState('')
@@ -16,15 +16,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToStore }) {
     setError('')
 
     try {
-      const res = await fetch(apiUrl('/api/auth/login'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: username.trim(),
-          password,
-        }),
-      })
-      const data = await res.json()
+      const { res, data } = await loginAdmin(username.trim(), password)
       if (!res.ok) {
         throw new Error(data.error || 'بيانات الدخول غير صحيحة.')
       }

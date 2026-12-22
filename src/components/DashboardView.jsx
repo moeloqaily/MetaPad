@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   BarChart3,
   Download,
@@ -8,10 +8,9 @@ import {
   RefreshCw,
   ShoppingBag,
 } from 'lucide-react'
-import { apiUrl } from '../config/api'
 import { formatEGP } from '../data/product'
+import { useAdminOrders } from '../hooks/useAdminOrders'
 import { exportOrdersCsv } from '../utils/printInvoice'
-import { STATUS_META } from './admin/constants'
 import OverviewTab from './admin/OverviewTab'
 import OrdersTab from './admin/OrdersTab'
 import CatalogTab from './admin/CatalogTab'
@@ -19,18 +18,6 @@ import OrderDetailDrawer from './admin/OrderDetailDrawer'
 
 export default function DashboardView({ token, onLogout, onBackToStore }) {
   const [section, setSection] = useState('overview') // overview | orders | catalog
-  const [orders, setOrders] = useState([])
-  const [stats, setStats] = useState({
-    totalOrders: 0,
-    totalRevenue: 0,
-    pendingCount: 0,
-    confirmedCount: 0,
-    shippedCount: 0,
-    deliveredCount: 0,
-    cancelledCount: 0,
-  })
-  const [loading, setLoading] = useState(true)
-  const [online, setOnline] = useState(true)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedOrder, setSelectedOrder] = useState(null)
@@ -38,58 +25,21 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
   const [savingNote, setSavingNote] = useState(false)
   const [noteSaved, setNoteSaved] = useState(false)
   const [copiedPhone, setCopiedPhone] = useState(false)
-  const [updatingId, setUpdatingId] = useState('')
-  const [actionError, setActionError] = useState('')
-  const [actionSuccess, setActionSuccess] = useState('')
-  const mutatingRef = useRef(false)
+
+  const {
+    orders,
+    stats,
+    loading,
+    online,
+    updatingId,
+    actionError,
+    actionSuccess,
+    fetchOrders,
+    patchOrder,
+    deleteOrder,
+  } = useAdminOrders(token, onLogout)
+
   const selectedOrderId = selectedOrder?.id || ''
-
-  const showSuccess = (msg) => {
-    setActionError('')
-    setActionSuccess(msg)
-    setTimeout(() => {
-      setActionSuccess((curr) => (curr === msg ? '' : curr))
-    }, 3000)
-  }
-
-  const authHeaders = useMemo(
-    () => ({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    }),
-    [token]
-  )
-
-  const fetchOrders = useCallback(
-    async (silent = false) => {
-      if (silent && mutatingRef.current) return
-      if (!silent) setLoading(true)
-      try {
-        const res = await fetch(apiUrl('/api/orders'), { headers: authHeaders })
-        if (res.status === 401) {
-          onLogout()
-          return
-        }
-        if (!res.ok) throw new Error('API Error')
-        const data = await res.json()
-        if (silent && mutatingRef.current) return
-        setOrders(data.orders || [])
-        if (data.stats) setStats(data.stats)
-        setOnline(true)
-      } catch {
-        setOnline(false)
-      } finally {
-        if (!silent) setLoading(false)
-      }
-    },
-    [authHeaders, onLogout]
-  )
-
-  useEffect(() => {
-    fetchOrders()
-    const timer = setInterval(() => fetchOrders(true), 8000)
-    return () => clearInterval(timer)
-  }, [fetchOrders])
 
   useEffect(() => {
     if (selectedOrderId) {
@@ -98,89 +48,30 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
       setNoteSaved(false)
       setCopiedPhone(false)
     }
-    // Reset draft only when switching to a different order, not on status updates
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOrderId])
 
-  const patchOrder = async (orderId, payload) => {
-    mutatingRef.current = true
-    setUpdatingId(orderId)
-    setActionError('')
-    try {
-      const res = await fetch(apiUrl('/api/orders?id=' + encodeURIComponent(orderId)), {
-        method: 'PATCH',
-        headers: authHeaders,
-        body: JSON.stringify({ id: orderId, ...payload }),
-      })
-      if (res.status === 401) {
-        onLogout()
-        return null
-      }
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        setActionError(data.error || 'تعذر تحديث بيانات الطلب. حاول مرة أخرى.')
-        return null
-      }
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? data.order : o)))
-      if (data.stats) setStats(data.stats)
-      if (selectedOrder?.id === orderId) {
-        setSelectedOrder(data.order)
-      }
-      if (payload.status !== undefined) {
-        const nextLabel = (STATUS_META[payload.status] || STATUS_META.pending).label
-        showSuccess(`تم تحديث حالة الطلب ${orderId} إلى "${nextLabel}".`)
-      }
-      return data.order
-    } catch {
-      setOnline(false)
-      setActionError('تعذر الاتصال بالخادم لتحديث الطلب.')
-      return null
-    } finally {
-      setUpdatingId('')
-      mutatingRef.current = false
+  const handlePatchOrder = async (orderId, payload) => {
+    const updated = await patchOrder(orderId, payload)
+    if (updated && selectedOrder?.id === orderId) {
+      setSelectedOrder(updated)
     }
+    return updated
   }
 
   const handleSaveNote = async () => {
     if (!selectedOrder) return
     setSavingNote(true)
     setNoteSaved(false)
-    const updated = await patchOrder(selectedOrder.id, { adminNote: noteDraft })
+    const updated = await handlePatchOrder(selectedOrder.id, { adminNote: noteDraft })
     setSavingNote(false)
     if (updated) setNoteSaved(true)
   }
 
-  const handleDelete = async (orderId) => {
-    if (!window.confirm(`هل أنت متأكد من حذف الطلب ${orderId}؟`)) return
-    mutatingRef.current = true
-    setUpdatingId(orderId)
-    setActionError('')
-    try {
-      const res = await fetch(apiUrl('/api/orders?id=' + encodeURIComponent(orderId)), {
-        method: 'DELETE',
-        headers: authHeaders,
-      })
-      if (res.status === 401) {
-        onLogout()
-        return
-      }
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        setActionError(data.error || 'تعذر حذف الطلب.')
-        return
-      }
-      setOrders((prev) => prev.filter((o) => o.id !== orderId))
-      if (data.stats) setStats(data.stats)
-      if (selectedOrder?.id === orderId) {
-        setSelectedOrder(null)
-      }
-      showSuccess(`تم حذف الطلب ${orderId}.`)
-    } catch {
-      setOnline(false)
-      setActionError('تعذر الاتصال بالخادم لحذف الطلب.')
-    } finally {
-      setUpdatingId('')
-      mutatingRef.current = false
+  const handleDeleteOrder = async (orderId) => {
+    const deleted = await deleteOrder(orderId)
+    if (deleted && selectedOrder?.id === orderId) {
+      setSelectedOrder(null)
     }
   }
 
@@ -382,9 +273,9 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
             statusFilter={statusFilter}
             onStatusFilterChange={setStatusFilter}
             updatingId={updatingId}
-            onPatchOrder={patchOrder}
+            onPatchOrder={handlePatchOrder}
             onSelectOrder={setSelectedOrder}
-            onDeleteOrder={handleDelete}
+            onDeleteOrder={handleDeleteOrder}
           />
         )}
 
@@ -405,7 +296,7 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
           setNoteSaved(false)
         }}
         onSaveNote={handleSaveNote}
-        onPatchOrder={patchOrder}
+        onPatchOrder={handlePatchOrder}
       />
     </div>
   )
