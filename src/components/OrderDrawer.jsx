@@ -225,7 +225,7 @@ export default function OrderDrawer({
                   return (
                     <div className="cart-item" key={item.id}>
                       <div style={{ flex: 1 }}>
-                        <strong>HUAWEI MatePad Pro 13.2"</strong>
+                        <strong dir="ltr" style={{ textAlign: 'right' }}>HUAWEI MatePad Pro 13.2&quot;</strong>
                         <p>
                           {item.colorName} • {item.storageLabel}
                           {item.includePencil ? ' + قلم M-Pencil' : ''}
@@ -306,7 +306,8 @@ export default function OrderDrawer({
                   type="tel"
                   autoComplete="tel"
                   aria-label="رقم الهاتف"
-                  placeholder="رقم الهاتف (مثال: 010xxxxxxxx)"
+                  placeholder="رقم الهاتف (010xxxxxxxx)"
+                  dir="rtl"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required

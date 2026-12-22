@@ -125,11 +125,11 @@ export const CAMPUS_COMPARE = {
 }
 
 export const SPECS = [
-  { group: 'الشاشة', value: '13.2" OLED PaperMatte مرنة • 2880 × 1920 • 144 Hz • سطوع 1000 شمعة' },
-  { group: 'الأداء والذاكرة', value: 'معالج Kirin T92 ثماني النواة • 12GB RAM • سعة 256GB أو 512GB' },
+  { group: 'الشاشة', value: '13.2" OLED PaperMatte مرنة • 2880×1920 • 144Hz • سطوع 1000 شمعة' },
+  { group: 'الأداء والذاكرة', value: 'معالج Kirin T92 ثماني النواة • ذاكرة 12GB RAM • سعة 256GB أو 512GB' },
   { group: 'الأبعاد والوزن', value: '289.1 × 196.1 × 5.5 مم • وزن التابلت 580 جم' },
-  { group: 'الكاميرات والصوت', value: 'خلفية 50MP + 8MP • أمامية 16MP • 6 مكبرات صوت • 4 ميكروفونات' },
-  { group: 'البطارية والشحن', value: '10,100 mAh • شاحن SuperCharge بقدرة 100 واط' },
+  { group: 'الكاميرات والصوت', value: 'خلفية 50MP + 8MP • أمامية 16MP • ست مكبرات صوت • 4 ميكروفونات' },
+  { group: 'البطارية والشحن', value: '10,100mAh • شاحن SuperCharge بقدرة 100W' },
   { group: 'النظام والاتصال', value: 'HarmonyOS 4.3 • Wi-Fi مزدوج النطاق • Bluetooth 5.2 • USB Type-C' },
 ]
 

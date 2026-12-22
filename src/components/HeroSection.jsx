@@ -2,8 +2,8 @@ import { ArrowLeft, BatteryCharging, Monitor, ShieldCheck, Truck, CreditCard, Me
 import { STORAGE_OPTIONS, formatEGP } from '../data/product'
 
 const HERO_HIGHLIGHTS = [
-  { icon: Monitor, label: 'شاشة 13.2" OLED PaperMatte' },
-  { icon: BatteryCharging, label: 'بطارية 10,100 mAh • 100W' },
+  { icon: Monitor, label: 'شاشة 13.2" OLED PaperMatte', content: <>شاشة <bdi dir="ltr">13.2&quot; OLED PaperMatte</bdi></> },
+  { icon: BatteryCharging, label: 'بطارية 10,100 mAh • 100W', content: <>بطارية <bdi dir="ltr">10,100 mAh</bdi> • شحن <bdi dir="ltr">100W</bdi></> },
 ]
 
 const TRUST_BENEFITS = [
@@ -58,7 +58,7 @@ export default function HeroSection() {
                 return (
                   <span className="hero-spec-chip" key={item.label}>
                     <Icon size={15} />
-                    {item.label}
+                    <span>{item.content}</span>
                   </span>
                 )
               })}
@@ -98,8 +98,8 @@ export default function HeroSection() {
               />
               <div className="hero-media-meta">
                 <div>
-                  <strong>13.2" Flexible OLED</strong>
-                  <span>2880 × 1920 • 144Hz • سطوع 1000 شمعة</span>
+                  <strong dir="ltr" style={{ textAlign: 'right' }}>13.2&quot; Flexible OLED</strong>
+                  <span><bdi dir="ltr">2880 × 1920</bdi> • <bdi dir="ltr">144Hz</bdi> • سطوع 1000 شمعة</span>
                 </div>
                 <span className="meta-tag">5.5 مم</span>
               </div>

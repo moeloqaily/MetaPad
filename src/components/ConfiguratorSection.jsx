@@ -29,6 +29,16 @@ export default function ConfiguratorSection({
     setActiveImage(selectedColor.image)
   }, [selectedColor])
 
+  // Preload color images so switching variants feels instant
+  useEffect(() => {
+    PRODUCT_COLORS.forEach((color) => {
+      ;[color.image, color.lifestyleImage].forEach((src) => {
+        const img = new Image()
+        img.src = src
+      })
+    })
+  }, [])
+
   const total = selectedStorage.price + (includePencil ? M_PENCIL_PRICE : 0)
   const monthlyEstimate =
     paymentPlan.months > 0 ? Math.round(total / paymentPlan.months) : 0
@@ -81,7 +91,7 @@ export default function ConfiguratorSection({
           <div className="config-panel">
             <div className="product-header">
               <span className="product-brand">HUAWEI</span>
-              <h3>MatePad Pro 13.2" PaperMatte Edition</h3>
+              <h3 dir="ltr" style={{ textAlign: 'right' }}>MatePad Pro 13.2&quot; PaperMatte Edition</h3>
               <p>شاشة 13.2" OLED • 12GB RAM • لوحة مفاتيح مغناطيسية مرفقة</p>
             </div>
 

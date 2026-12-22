@@ -1,4 +1,4 @@
-import { Phone, Tablet } from 'lucide-react'
+import { MessageCircle, Phone, Tablet } from 'lucide-react'
 
 export default function Footer() {
   return (
@@ -12,12 +12,14 @@ export default function Footer() {
               </span>
               <span className="brand-text">
                 <strong>MatePad Aura</strong>
-                <small>متجر متخصص لـ HUAWEI MatePad Pro</small>
+                <small>
+                  متجر متخصص لـ <bdi dir="ltr">HUAWEI MatePad Pro</bdi>
+                </small>
               </span>
             </a>
             <p>
-              نوفر نسخة PaperMatte الرسمية مع ضمان سنتين وتوصيل مجاني لجميع
-              محافظات مصر، وخيارات دفع مرنة كاش أو تقسيط.
+              نوفر نسخة <bdi dir="ltr">PaperMatte</bdi> الرسمية مع ضمان سنتين
+              وتوصيل مجاني لجميع محافظات مصر، وخيارات دفع مرنة كاش أو تقسيط.
             </p>
           </div>
 
@@ -38,7 +40,7 @@ export default function Footer() {
               <li>
                 <a href="tel:01062037805" className="footer-contact-link">
                   <Phone size={15} />
-                  خدمة العملاء: <span dir="ltr">01062037805</span>
+                  خدمة العملاء: <bdi dir="ltr">01062037805</bdi>
                 </a>
               </li>
               <li className="footer-note">التوصيل متاح لجميع محافظات مصر</li>
@@ -49,7 +51,7 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} MatePad Aura. جميع الحقوق محفوظة.</span>
-          <span>HUAWEI MatePad Pro 13.2" PaperMatte Edition</span>
+          <span dir="ltr">HUAWEI MatePad Pro 13.2&quot; PaperMatte Edition</span>
         </div>
       </div>
     </footer>

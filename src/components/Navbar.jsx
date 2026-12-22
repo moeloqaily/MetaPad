@@ -21,7 +21,7 @@ export default function Navbar({ cartCount, onOpenCart }) {
           </span>
           <span className="brand-text">
             <strong>MatePad Aura</strong>
-            <small>HUAWEI MatePad Pro 13.2"</small>
+            <small dir="ltr">HUAWEI MatePad Pro 13.2&quot;</small>
           </span>
         </a>
 
