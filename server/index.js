@@ -299,12 +299,16 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { orders, stats: computeStats(orders) })
   }
 
+  const queryOrderId =
+    pathname === '/api/orders' ? String(url.searchParams.get('id') || '').trim() : ''
   const orderIdMatch = pathname.match(/^\/api\/orders\/([^/]+)$/)
-  if (orderIdMatch) {
+  if (orderIdMatch || (queryOrderId && (req.method === 'PATCH' || req.method === 'DELETE'))) {
     if (!isAuthenticated(req)) {
       return sendJson(res, 401, { error: 'يجب تسجيل الدخول أولاً.' })
     }
-    const orderId = decodeURIComponent(orderIdMatch[1])
+    const orderId = orderIdMatch
+      ? decodeURIComponent(orderIdMatch[1])
+      : decodeURIComponent(queryOrderId)
 
     if (req.method === 'PATCH') {
       try {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   BarChart3,
   Check,
@@ -76,6 +76,19 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
   const [savingNote, setSavingNote] = useState(false)
   const [noteSaved, setNoteSaved] = useState(false)
   const [copiedPhone, setCopiedPhone] = useState(false)
+  const [updatingId, setUpdatingId] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [actionSuccess, setActionSuccess] = useState('')
+  const mutatingRef = useRef(false)
+  const selectedOrderId = selectedOrder?.id || ''
+
+  const showSuccess = (msg) => {
+    setActionError('')
+    setActionSuccess(msg)
+    setTimeout(() => {
+      setActionSuccess((curr) => (curr === msg ? '' : curr))
+    }, 3000)
+  }
 
   const authHeaders = useMemo(
     () => ({
@@ -87,6 +100,7 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
 
   const fetchOrders = useCallback(
     async (silent = false) => {
+      if (silent && mutatingRef.current) return
       if (!silent) setLoading(true)
       try {
         const res = await fetch(apiUrl('/api/orders'), { headers: authHeaders })
@@ -96,6 +110,7 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
         }
         if (!res.ok) throw new Error('API Error')
         const data = await res.json()
+        if (silent && mutatingRef.current) return
         setOrders(data.orders || [])
         if (data.stats) setStats(data.stats)
         setOnline(true)
@@ -115,35 +130,52 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
   }, [fetchOrders])
 
   useEffect(() => {
-    if (selectedOrder) {
-      setNoteDraft(selectedOrder.adminNote || '')
+    if (selectedOrderId) {
+      const target = orders.find((o) => o.id === selectedOrderId)
+      setNoteDraft(target?.adminNote || '')
       setNoteSaved(false)
       setCopiedPhone(false)
     }
-  }, [selectedOrder])
+    // Reset draft only when switching to a different order, not on status updates
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOrderId])
 
   const patchOrder = async (orderId, payload) => {
+    mutatingRef.current = true
+    setUpdatingId(orderId)
+    setActionError('')
     try {
-      const res = await fetch(apiUrl('/api/orders/' + encodeURIComponent(orderId)), {
+      const res = await fetch(apiUrl('/api/orders?id=' + encodeURIComponent(orderId)), {
         method: 'PATCH',
         headers: authHeaders,
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ id: orderId, ...payload }),
       })
       if (res.status === 401) {
         onLogout()
         return null
       }
-      if (!res.ok) return null
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setActionError(data.error || 'تعذر تحديث بيانات الطلب. حاول مرة أخرى.')
+        return null
+      }
       setOrders((prev) => prev.map((o) => (o.id === orderId ? data.order : o)))
       if (data.stats) setStats(data.stats)
       if (selectedOrder?.id === orderId) {
         setSelectedOrder(data.order)
       }
+      if (payload.status !== undefined) {
+        const nextLabel = (STATUS_META[payload.status] || STATUS_META.pending).label
+        showSuccess(`تم تحديث حالة الطلب ${orderId} إلى "${nextLabel}".`)
+      }
       return data.order
     } catch {
       setOnline(false)
+      setActionError('تعذر الاتصال بالخادم لتحديث الطلب.')
       return null
+    } finally {
+      setUpdatingId('')
+      mutatingRef.current = false
     }
   }
 
@@ -158,8 +190,11 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
 
   const handleDelete = async (orderId) => {
     if (!window.confirm(`هل أنت متأكد من حذف الطلب ${orderId}؟`)) return
+    mutatingRef.current = true
+    setUpdatingId(orderId)
+    setActionError('')
     try {
-      const res = await fetch(apiUrl('/api/orders/' + encodeURIComponent(orderId)), {
+      const res = await fetch(apiUrl('/api/orders?id=' + encodeURIComponent(orderId)), {
         method: 'DELETE',
         headers: authHeaders,
       })
@@ -167,15 +202,23 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
         onLogout()
         return
       }
-      if (!res.ok) return
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setActionError(data.error || 'تعذر حذف الطلب.')
+        return
+      }
       setOrders((prev) => prev.filter((o) => o.id !== orderId))
       if (data.stats) setStats(data.stats)
       if (selectedOrder?.id === orderId) {
         setSelectedOrder(null)
       }
+      showSuccess(`تم حذف الطلب ${orderId}.`)
     } catch {
       setOnline(false)
+      setActionError('تعذر الاتصال بالخادم لحذف الطلب.')
+    } finally {
+      setUpdatingId('')
+      mutatingRef.current = false
     }
   }
 
@@ -378,6 +421,17 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
             </button>
           </div>
         </div>
+
+        {actionError && (
+          <div className="form-error" role="alert">
+            {actionError}
+          </div>
+        )}
+        {actionSuccess && (
+          <div className="form-success" role="status">
+            {actionSuccess}
+          </div>
+        )}
 
         <div className="admin-kpis">
           <div className="admin-kpi">
@@ -626,6 +680,7 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
                             <select
                               className={`status-select ${meta.className}`}
                               value={order.status}
+                              disabled={updatingId === order.id}
                               onChange={(e) => patchOrder(order.id, { status: e.target.value })}
                               aria-label={`تغيير حالة الطلب ${order.id}`}
                             >
@@ -850,6 +905,7 @@ export default function DashboardView({ token, onLogout, onBackToStore }) {
                   id="modal-status"
                   className="status-select-full"
                   value={selectedOrder.status}
+                  disabled={updatingId === selectedOrder.id}
                   onChange={(e) => patchOrder(selectedOrder.id, { status: e.target.value })}
                 >
                   {Object.entries(STATUS_META).map(([key, info]) => (
