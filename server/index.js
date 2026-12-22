@@ -3,6 +3,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import {
+  EGYPT_PHONE_RE,
+  VALID_PAYMENT_METHODS,
+  VALID_STATUSES,
+  computeStats,
+  nextOrderId,
+  normalizePhone,
+  priceItemAuthoritatively,
+} from '../shared/catalog.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DATA_FILE = path.join(__dirname, 'orders.json')
@@ -13,16 +22,17 @@ const ADMIN_PASS_PLAIN = process.env.ADMIN_PASS || '3qaily'
 const PASS_SALT = crypto.randomBytes(16).toString('hex')
 const ADMIN_PASS_HASH = crypto.scryptSync(ADMIN_PASS_PLAIN, PASS_SALT, 64)
 
-// Authoritative server-side catalog pricing (never trust client totals)
-const STORAGE_PRICES = {
-  '256': { label: '256 جيجابايت', price: 54999 },
-  '512': { label: '512 جيجابايت', price: 61999 },
-}
-const M_PENCIL_PRICE = 5499
-const VALID_COLORS = new Set(['ذهبي بريميوم', 'أسود أوبسيديان'])
-const VALID_PAYMENT_METHODS = ['كاش', 'تقسيط 12 شهر', 'تقسيط 24 شهر']
-const VALID_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
-const EGYPT_PHONE_RE = /^01[0125]\d{8}$/
+const ALLOWED_ORIGINS = new Set(
+  [
+    'http://localhost:5173',
+    'http://localhost:4173',
+    'http://localhost:4000',
+    'https://metapad-eight.vercel.app',
+    ...(process.env.ALLOWED_ORIGIN ? process.env.ALLOWED_ORIGIN.split(',') : []),
+  ]
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+)
 
 const sessions = new Map() // token -> expiry timestamp
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000
@@ -64,36 +74,6 @@ function isAuthenticated(req) {
   return true
 }
 
-function normalizePhone(raw) {
-  return String(raw || '').replace(/[\s\-()]/g, '').replace(/^\+?20/, '0')
-}
-
-function priceItemAuthoritatively(item) {
-  const storageId = String(item.storageId || '').trim()
-  let storageEntry = STORAGE_PRICES[storageId]
-  if (!storageEntry) {
-    const label = String(item.storageLabel || '')
-    storageEntry = label.includes('512') ? STORAGE_PRICES['512'] : STORAGE_PRICES['256']
-  }
-
-  const colorName = VALID_COLORS.has(String(item.colorName || '').trim())
-    ? String(item.colorName).trim()
-    : 'ذهبي بريميوم'
-
-  const includePencil = Boolean(item.includePencil)
-  const quantity = Math.min(10, Math.max(1, Math.floor(Number(item.quantity) || 1)))
-  const unitPrice = storageEntry.price + (includePencil ? M_PENCIL_PRICE : 0)
-
-  return {
-    colorName,
-    storageLabel: storageEntry.label,
-    includePencil,
-    quantity,
-    unitPrice,
-    total: unitPrice * quantity,
-  }
-}
-
 function readOrders() {
   try {
     if (!fs.existsSync(DATA_FILE)) {
@@ -112,38 +92,23 @@ function writeOrders(orders) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(orders, null, 2), 'utf8')
 }
 
-function computeStats(orders) {
-  return orders.reduce(
-    (acc, order) => {
-      acc.totalOrders += 1
-      if (order.status !== 'cancelled') {
-        acc.totalRevenue += Number(order.total) || 0
-      }
-      if (order.status === 'pending') acc.pendingCount += 1
-      if (order.status === 'confirmed') acc.confirmedCount += 1
-      if (order.status === 'shipped') acc.shippedCount += 1
-      if (order.status === 'delivered') acc.deliveredCount += 1
-      if (order.status === 'cancelled') acc.cancelledCount += 1
-      return acc
-    },
-    {
-      totalOrders: 0,
-      totalRevenue: 0,
-      pendingCount: 0,
-      confirmedCount: 0,
-      shippedCount: 0,
-      deliveredCount: 0,
-      cancelledCount: 0,
-    }
-  )
-}
-
-function sendJson(res, statusCode, data) {
-  res.writeHead(statusCode, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
+function getCorsHeaders(req) {
+  const origin = String(req?.headers?.origin || '').trim().replace(/\/+$/, '')
+  const headers = {
     'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+  }
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin
+    headers.Vary = 'Origin'
+  }
+  return headers
+}
+
+function sendJson(res, req, statusCode, data) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...getCorsHeaders(req),
   })
   res.end(JSON.stringify(data))
 }
@@ -169,36 +134,24 @@ function parseBody(req) {
   })
 }
 
-function nextOrderId(orders) {
-  const maxNum = orders.reduce((max, order) => {
-    const num = Number(String(order.id).replace(/\D/g, ''))
-    return Number.isFinite(num) && num > max ? num : max
-  }, 1000)
-  return `ORD-${maxNum + 1}`
-}
-
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://localhost:${PORT}`)
   const pathname = url.pathname
 
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
-    })
+    res.writeHead(204, getCorsHeaders(req))
     return res.end()
   }
 
   if (pathname === '/api/health' && req.method === 'GET') {
-    return sendJson(res, 200, { ok: true })
+    return sendJson(res, req, 200, { ok: true })
   }
 
   // Auth endpoints
   if (pathname === '/api/auth/login' && req.method === 'POST') {
     const ip = req.socket.remoteAddress || 'unknown'
     if (isRateLimited(ip)) {
-      return sendJson(res, 429, {
+      return sendJson(res, req, 429, {
         error: 'محاولات كثيرة جداً. انتظر دقيقة ثم حاول مرة أخرى.',
       })
     }
@@ -209,7 +162,7 @@ const server = http.createServer(async (req, res) => {
       const password = String(payload.password || '')
 
       if (!verifyCredentials(username, password)) {
-        return sendJson(res, 401, {
+        return sendJson(res, req, 401, {
           error: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
         })
       }
@@ -217,23 +170,23 @@ const server = http.createServer(async (req, res) => {
       loginAttempts.delete(ip)
       const token = crypto.randomBytes(32).toString('hex')
       sessions.set(token, Date.now() + SESSION_TTL_MS)
-      return sendJson(res, 200, { token, username })
+      return sendJson(res, req, 200, { token, username })
     } catch {
-      return sendJson(res, 400, { error: 'تعذر معالجة طلب تسجيل الدخول.' })
+      return sendJson(res, req, 400, { error: 'تعذر معالجة طلب تسجيل الدخول.' })
     }
   }
 
   if (pathname === '/api/auth/logout' && req.method === 'POST') {
     const token = getBearerToken(req)
     if (token) sessions.delete(token)
-    return sendJson(res, 200, { ok: true })
+    return sendJson(res, req, 200, { ok: true })
   }
 
   if (pathname === '/api/auth/me' && req.method === 'GET') {
     if (!isAuthenticated(req)) {
-      return sendJson(res, 401, { error: 'غير مصرح.' })
+      return sendJson(res, req, 401, { error: 'غير مصرح.' })
     }
-    return sendJson(res, 200, { ok: true, username: ADMIN_USER })
+    return sendJson(res, req, 200, { ok: true, username: ADMIN_USER })
   }
 
   // Public storefront order creation
@@ -251,15 +204,15 @@ const server = http.createServer(async (req, res) => {
       const rawItems = Array.isArray(payload.items) ? payload.items : []
 
       if (customerName.length < 3) {
-        return sendJson(res, 400, { error: 'يرجى إدخال الاسم الكامل (3 أحرف على الأقل).' })
+        return sendJson(res, req, 400, { error: 'يرجى إدخال الاسم الكامل (3 أحرف على الأقل).' })
       }
       if (!EGYPT_PHONE_RE.test(phone)) {
-        return sendJson(res, 400, {
+        return sendJson(res, req, 400, {
           error: 'يرجى إدخال رقم هاتف مصري صحيح مكون من 11 رقماً (يبدأ بـ 010 أو 011 أو 012 أو 015).',
         })
       }
       if (rawItems.length === 0) {
-        return sendJson(res, 400, { error: 'يرجى إضافة منتج واحد على الأقل إلى السلة.' })
+        return sendJson(res, req, 400, { error: 'يرجى إضافة منتج واحد على الأقل إلى السلة.' })
       }
 
       const items = rawItems.slice(0, 20).map(priceItemAuthoritatively)
@@ -282,21 +235,21 @@ const server = http.createServer(async (req, res) => {
 
       orders.unshift(newOrder)
       writeOrders(orders)
-      return sendJson(res, 201, { order: newOrder })
+      return sendJson(res, req, 201, { order: newOrder })
     } catch {
-      return sendJson(res, 400, { error: 'تعذر قراءة بيانات الطلب.' })
+      return sendJson(res, req, 400, { error: 'تعذر قراءة بيانات الطلب.' })
     }
   }
 
   // Protected admin order endpoints
   if (pathname === '/api/orders' && req.method === 'GET') {
     if (!isAuthenticated(req)) {
-      return sendJson(res, 401, { error: 'يجب تسجيل الدخول أولاً.' })
+      return sendJson(res, req, 401, { error: 'يجب تسجيل الدخول أولاً.' })
     }
     const orders = readOrders().sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     )
-    return sendJson(res, 200, { orders, stats: computeStats(orders) })
+    return sendJson(res, req, 200, { orders, stats: computeStats(orders) })
   }
 
   const queryOrderId =
@@ -304,7 +257,7 @@ const server = http.createServer(async (req, res) => {
   const orderIdMatch = pathname.match(/^\/api\/orders\/([^/]+)$/)
   if (orderIdMatch || (queryOrderId && (req.method === 'PATCH' || req.method === 'DELETE'))) {
     if (!isAuthenticated(req)) {
-      return sendJson(res, 401, { error: 'يجب تسجيل الدخول أولاً.' })
+      return sendJson(res, req, 401, { error: 'يجب تسجيل الدخول أولاً.' })
     }
     const orderId = orderIdMatch
       ? decodeURIComponent(orderIdMatch[1])
@@ -316,7 +269,7 @@ const server = http.createServer(async (req, res) => {
         const orders = readOrders()
         const index = orders.findIndex((o) => o.id === orderId)
         if (index === -1) {
-          return sendJson(res, 404, { error: 'الطلب غير موجود.' })
+          return sendJson(res, req, 404, { error: 'الطلب غير موجود.' })
         }
 
         const updated = { ...orders[index] }
@@ -324,7 +277,7 @@ const server = http.createServer(async (req, res) => {
 
         if (payload.status !== undefined) {
           if (!VALID_STATUSES.includes(payload.status)) {
-            return sendJson(res, 400, { error: 'حالة الطلب غير صالحة.' })
+            return sendJson(res, req, 400, { error: 'حالة الطلب غير صالحة.' })
           }
           updated.status = payload.status
           hasChange = true
@@ -336,17 +289,17 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (!hasChange) {
-          return sendJson(res, 400, { error: 'لا توجد بيانات للتحديث.' })
+          return sendJson(res, req, 400, { error: 'لا توجد بيانات للتحديث.' })
         }
 
         orders[index] = updated
         writeOrders(orders)
-        return sendJson(res, 200, {
+        return sendJson(res, req, 200, {
           order: updated,
           stats: computeStats(orders),
         })
       } catch {
-        return sendJson(res, 400, { error: 'تعذر تحديث بيانات الطلب.' })
+        return sendJson(res, req, 400, { error: 'تعذر تحديث بيانات الطلب.' })
       }
     }
 
@@ -354,14 +307,14 @@ const server = http.createServer(async (req, res) => {
       const orders = readOrders()
       const filtered = orders.filter((o) => o.id !== orderId)
       if (filtered.length === orders.length) {
-        return sendJson(res, 404, { error: 'الطلب غير موجود.' })
+        return sendJson(res, req, 404, { error: 'الطلب غير موجود.' })
       }
       writeOrders(filtered)
-      return sendJson(res, 200, { deletedId: orderId, stats: computeStats(filtered) })
+      return sendJson(res, req, 200, { deletedId: orderId, stats: computeStats(filtered) })
     }
   }
 
-  return sendJson(res, 404, { error: 'المسار غير موجود.' })
+  return sendJson(res, req, 404, { error: 'المسار غير موجود.' })
 })
 
 server.listen(PORT, () => {

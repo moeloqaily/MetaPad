@@ -1,32 +1,85 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import {
+  EGYPT_PHONE_RE,
+  M_PENCIL_PRICE,
+  STORAGE_PRICES,
+  VALID_COLORS,
+  VALID_PAYMENT_METHODS,
+  VALID_STATUSES,
+  computeStats,
+  nextOrderId,
+  normalizePhone,
+  priceItemAuthoritatively,
+} from '../../shared/catalog.js'
+
+export {
+  EGYPT_PHONE_RE,
+  M_PENCIL_PRICE,
+  STORAGE_PRICES,
+  VALID_COLORS,
+  VALID_PAYMENT_METHODS,
+  VALID_STATUSES,
+  computeStats,
+  nextOrderId,
+  normalizePhone,
+  priceItemAuthoritatively,
+}
 
 const TMP_FILE = '/tmp/matepad_orders.json'
 
-const ADMIN_USER = process.env.ADMIN_USER || '3qaily'
-const ADMIN_PASS = process.env.ADMIN_PASS || '3qaily'
+const DEFAULT_CRED = '3qaily'
+const ADMIN_USER = process.env.ADMIN_USER || DEFAULT_CRED
+const ADMIN_PASS = process.env.ADMIN_PASS || DEFAULT_CRED
+const USING_DEFAULT_CREDS = !process.env.ADMIN_USER || !process.env.ADMIN_PASS || !process.env.TOKEN_SECRET
+
+if (USING_DEFAULT_CREDS && process.env.VERCEL_ENV === 'production') {
+  console.warn(
+    '[SECURITY] Default admin credentials or TOKEN_SECRET are active in production. Set ADMIN_USER, ADMIN_PASS, and TOKEN_SECRET in Vercel Environment Variables.'
+  )
+}
+
 const TOKEN_SECRET =
   process.env.TOKEN_SECRET ||
   crypto.createHash('sha256').update(`${ADMIN_USER}:${ADMIN_PASS}:matepad-aura`).digest('hex')
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000
-
-const STORAGE_PRICES = {
-  '256': { label: '256 جيجابايت', price: 54999 },
-  '512': { label: '512 جيجابايت', price: 61999 },
-}
-const M_PENCIL_PRICE = 5499
-const VALID_COLORS = new Set(['ذهبي بريميوم', 'أسود أوبسيديان'])
-export const VALID_PAYMENT_METHODS = ['كاش', 'تقسيط 12 شهر', 'تقسيط 24 شهر']
-export const VALID_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
-export const EGYPT_PHONE_RE = /^01[0125]\d{8}$/
-
 const SEED_ORDERS = []
 
-export function setCors(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*')
+const ALLOWED_ORIGINS = new Set(
+  [
+    'https://metapad-eight.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:4173',
+    'http://localhost:4000',
+    ...(process.env.ALLOWED_ORIGIN ? process.env.ALLOWED_ORIGIN.split(',') : []),
+  ]
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+)
+
+export function isUsingDefaultCredentials() {
+  return USING_DEFAULT_CREDS
+}
+
+export function setCors(res, req) {
+  const origin = String(req?.headers?.origin || '').trim().replace(/\/+$/, '')
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+}
+
+export function parseJsonBody(raw) {
+  if (!raw) return {}
+  if (typeof raw === 'object') return raw
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
 }
 
 export function verifyCredentials(username, password) {
@@ -103,68 +156,4 @@ export function writeOrders(orders) {
   } catch {
     // Keep in-memory copy
   }
-}
-
-export function normalizePhone(raw) {
-  return String(raw || '').replace(/[\s\-()]/g, '').replace(/^\+?20/, '0')
-}
-
-export function priceItemAuthoritatively(item) {
-  const storageId = String(item.storageId || '').trim()
-  let storageEntry = STORAGE_PRICES[storageId]
-  if (!storageEntry) {
-    const label = String(item.storageLabel || '')
-    storageEntry = label.includes('512') ? STORAGE_PRICES['512'] : STORAGE_PRICES['256']
-  }
-
-  const colorName = VALID_COLORS.has(String(item.colorName || '').trim())
-    ? String(item.colorName).trim()
-    : 'ذهبي بريميوم'
-
-  const includePencil = Boolean(item.includePencil)
-  const quantity = Math.min(10, Math.max(1, Math.floor(Number(item.quantity) || 1)))
-  const unitPrice = storageEntry.price + (includePencil ? M_PENCIL_PRICE : 0)
-
-  return {
-    colorName,
-    storageLabel: storageEntry.label,
-    includePencil,
-    quantity,
-    unitPrice,
-    total: unitPrice * quantity,
-  }
-}
-
-export function computeStats(orders) {
-  return orders.reduce(
-    (acc, order) => {
-      acc.totalOrders += 1
-      if (order.status !== 'cancelled') {
-        acc.totalRevenue += Number(order.total) || 0
-      }
-      if (order.status === 'pending') acc.pendingCount += 1
-      if (order.status === 'confirmed') acc.confirmedCount += 1
-      if (order.status === 'shipped') acc.shippedCount += 1
-      if (order.status === 'delivered') acc.deliveredCount += 1
-      if (order.status === 'cancelled') acc.cancelledCount += 1
-      return acc
-    },
-    {
-      totalOrders: 0,
-      totalRevenue: 0,
-      pendingCount: 0,
-      confirmedCount: 0,
-      shippedCount: 0,
-      deliveredCount: 0,
-      cancelledCount: 0,
-    }
-  )
-}
-
-export function nextOrderId(orders) {
-  const maxNum = orders.reduce((max, order) => {
-    const num = Number(String(order.id).replace(/\D/g, ''))
-    return Number.isFinite(num) && num > max ? num : max
-  }, 1000)
-  return `ORD-${maxNum + 1}`
 }

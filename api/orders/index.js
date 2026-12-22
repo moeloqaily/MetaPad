@@ -5,6 +5,7 @@ import {
   computeStats,
   nextOrderId,
   normalizePhone,
+  parseJsonBody,
   priceItemAuthoritatively,
   readOrders,
   setCors,
@@ -12,18 +13,8 @@ import {
   writeOrders,
 } from '../_lib/store.js'
 
-function parseJsonBody(raw) {
-  if (!raw) return {}
-  if (typeof raw === 'object') return raw
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
-
 export default function handler(req, res) {
-  setCors(res)
+  setCors(res, req)
   if (req.method === 'OPTIONS') return res.status(204).end()
 
   if (req.method === 'GET') {
@@ -86,7 +77,6 @@ export default function handler(req, res) {
     return res.status(201).json({ order: newOrder })
   }
 
-  // Handle PATCH & DELETE in the same function instance so Vercel /tmp & memory stay consistent
   if (req.method === 'PATCH') {
     if (!verifyRequestAuth(req)) {
       return res.status(401).json({ error: 'يجب تسجيل الدخول أولاً.' })

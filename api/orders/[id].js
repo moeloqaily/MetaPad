@@ -1,24 +1,15 @@
 import {
   VALID_STATUSES,
   computeStats,
+  parseJsonBody,
   readOrders,
   setCors,
   verifyRequestAuth,
   writeOrders,
 } from '../_lib/store.js'
 
-function parseJsonBody(raw) {
-  if (!raw) return {}
-  if (typeof raw === 'object') return raw
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return null
-  }
-}
-
 export default function handler(req, res) {
-  setCors(res)
+  setCors(res, req)
   if (req.method === 'OPTIONS') return res.status(204).end()
 
   if (!verifyRequestAuth(req)) {

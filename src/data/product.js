@@ -1,3 +1,8 @@
+import {
+  STORAGE_PRICES,
+  M_PENCIL_PRICE as SHARED_M_PENCIL_PRICE,
+} from '../../shared/catalog.js'
+
 export const PRODUCT_COLORS = [
   {
     id: 'gold',
@@ -20,21 +25,21 @@ export const PRODUCT_COLORS = [
 export const STORAGE_OPTIONS = [
   {
     id: '256',
-    label: '256 جيجابايت',
+    label: STORAGE_PRICES['256'].label,
     ram: '12 جيجابايت RAM',
-    price: 54999,
+    price: STORAGE_PRICES['256'].price,
     note: 'مناسب لمعظم الطلاب والمحاضرات',
   },
   {
     id: '512',
-    label: '512 جيجابايت',
+    label: STORAGE_PRICES['512'].label,
     ram: '12 جيجابايت RAM',
-    price: 61999,
+    price: STORAGE_PRICES['512'].price,
     note: 'مساحة أوسع للمشاريع والتصميمات',
   },
 ]
 
-export const M_PENCIL_PRICE = 5499
+export const M_PENCIL_PRICE = SHARED_M_PENCIL_PRICE
 
 export const MARQUEE_ITEMS = [
   'شاشة OLED PaperMatte 13.2 بوصة',
